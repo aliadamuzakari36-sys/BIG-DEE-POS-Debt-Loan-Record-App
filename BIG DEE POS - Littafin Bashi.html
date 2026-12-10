@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+<meta charset="UTF-8" />
+<title>BIG DEE POS - Littafin Bashi</title>
+<meta name="claude:search" content="Mobile debt-book app for a small shop in Hausa. Register or log in, record customers who owe money with phone, amount, date and time, record part payments, search and delete records. Green and gold look, works like a phone app, similar to a shop ledger or POS credit tracker." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f3d2e" />
+<style>
+:root{--primary:#0f3d2e;--primary-light:#195e47;--accent:#eab308;--bg:#f3f4f6;--card:#fff;--text:#111827;--muted:#6b7280;--danger:#dc2626;--success:#16a34a;--border:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1210;--card:#14201b;--text:#ecfdf5;--muted:#9ca3af;--border:#24362f}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:env(safe-area-inset-bottom)}
+.app-header{background:var(--primary);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;text-align:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.shop-title{margin:0;font-size:22px;font-weight:900;letter-spacing:1.5px;color:var(--accent)}
+.shop-subtitle{margin:3px 0 0;font-size:12px;color:#d1fae5}
+.container{max-width:540px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h2{margin:0 0 12px;font-size:17px;color:var(--primary)}
+@media (prefers-color-scheme:dark){.card h2{color:var(--accent)}}
+.fg{margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--muted)}
+input{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:var(--card);color:var(--text);outline:none;min-height:46px}
+input:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(25,94,71,.2)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px}
+button:active{transform:scale(.98)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-pay{background:var(--accent);color:#111827;width:auto;padding:10px 14px;font-size:14px;min-height:40px}
+.btn-delete{background:#fee2e2;color:var(--danger);width:auto;padding:10px 14px;font-size:14px;min-height:40px}
+.btn-ghost{background:var(--border);color:var(--text);width:auto;padding:8px 14px;font-size:13px;min-height:36px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.top-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.summary-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.summary-item{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px}
+.summary-item span{display:block;font-size:12px;color:#4b5563}
+.summary-item strong{font-size:18px;color:var(--primary);word-break:break-word}
+.record{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.record-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cname{font-size:16px;font-weight:700;margin:0}
+.muted{font-size:13px;color:var(--muted);margin:2px 0}
+.badge{font-weight:800;font-size:14px;padding:5px 9px;border-radius:8px;text-align:right}
+.owing{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
+.cleared{background:#f0fdf4;color:var(--success);border:1px solid #bbf7d0}
+.meta{font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.empty{text-align:center;color:var(--muted);padding:20px 10px;font-size:14px}
+.hidden{display:none}
+.err{color:var(--danger);font-size:13px;margin:0 0 10px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--card);width:100%;max-width:540px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 6px;font-size:17px}
+.modal p{margin:0 0 12px;color:var(--muted);font-size:14px;white-space:pre-line}
+.modal .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn-cancel{background:var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <h1 class="shop-title">BIG DEE POS</h1>
+  <p class="shop-subtitle">Tsarin Rajista da Kula da Bashi</p>
+</header>
+
+<main class="container">
+  <section id="authSection" class="card">
+    <h2 id="authTitle">Shiga Manhaja</h2>
+    <form id="authForm">
+      <div class="fg"><label for="emailInput">Email</label>
+        <input type="email" id="emailInput" placeholder="misali@bigdeepos.com" autocomplete="email" required /></div>
+      <div class="fg"><label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" placeholder="Rubuta kalmar sirri" autocomplete="current-password" required /></div>
+      <p id="authErr" class="err hidden"></p>
+      <button type="submit" class="btn-primary" id="authBtn">Shiga (Login)</button>
+    </form>
+    <p class="muted" style="text-align:center;margin-top:12px">
+      <a href="#" id="toggleAuth" style="color:var(--primary-light);font-weight:600">Ba ka da asusu? Yi Rajista</a>
+    </p>
+  </section>
+
+  <section id="appSection" class="hidden">
+    <div class="top-bar">
+      <span id="loggedUserText"></span>
+      <button type="button" class="btn-ghost" id="logoutBtn">Fita</button>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-item"><span>Jimillar Bashin da Ya Rage</span><strong id="totalRemaining">₦0.00</strong></div>
+      <div class="summary-item"><span>Adadin Masu Bashi</span><strong id="totalRecords">0</strong></div>
+    </div>
+
+    <div class="card">
+      <h2>Rubuta Sabon Bashi</h2>
+      <form id="debtForm">
+        <div class="fg"><label for="customerName">Sunan Mai Karban Bashi</label>
+          <input type="text" id="customerName" placeholder="Rubuta suna cikakke" autocomplete="off" required /></div>
+        <div class="fg"><label for="phoneNumber">Lambar Waya</label>
+          <input type="tel" id="phoneNumber" inputmode="tel" placeholder="misali: 08012345678" required /></div>
+        <div class="fg"><label for="debtAmount">Adadin Kudin Bashi (₦)</label>
+          <input type="number" id="debtAmount" inputmode="decimal" min="1" step="0.01" placeholder="misali: 15000" required /></div>
+        <div class="row-2">
+          <div class="fg"><label for="debtDate">Kwanan Wata</label><input type="date" id="debtDate" required /></div>
+          <div class="fg"><label for="debtTime">Lokaci</label><input type="time" id="debtTime" required /></div>
+        </div>
+        <button type="submit" class="btn-primary">Ajiye Bayanin Bashi</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Jerin Bayanan Bashi</h2>
+      <div class="fg"><input type="search" id="searchInput" placeholder="🔍 Nemo suna ko lambar waya" /></div>
+      <div id="recordsList"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+
+<script>
+const USERS_KEY="big_dee_pos_users", SESSION_KEY="big_dee_pos_session", REC_PREFIX="big_dee_pos_records_";
+let mem={}; // fallback if storage is unavailable
+function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}}
+function sset(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
+function sdel(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"₦"+Number(n).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+let registerMode=false, currentUser=null;
+
+async function hash(t){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){return btoa(unescape(encodeURIComponent(t)))}
+}
+const getUsers=()=>JSON.parse(sget(USERS_KEY)||"{}");
+const recKey=()=>REC_PREFIX+currentUser;
+const getRecords=()=>JSON.parse(sget(recKey())||"[]");
+const saveRecords=r=>sset(recKey(),JSON.stringify(r));
+
+/* In-page dialogs (browser alert/confirm/prompt don't work in sandboxed frames) */
+function dialog({title,text,input,okText="Ok",cancel=true}){
+  return new Promise(res=>{
+    const root=$("modalRoot");
+    root.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog">
+      <h3>${esc(title)}</h3><p>${esc(text||"")}</p>
+      ${input?`<input id="dlgInput" type="number" inputmode="decimal" step="0.01" min="1" placeholder="₦" />`:""}
+      <p id="dlgErr" class="err hidden"></p>
+      <div class="btns" style="${cancel?"":"grid-template-columns:1fr"}">
+        ${cancel?`<button class="btn-cancel" id="dlgNo">Soke</button>`:""}
+        <button class="btn-primary" id="dlgOk">${esc(okText)}</button></div></div></div>`;
+    const done=v=>{root.innerHTML="";res(v)};
+    if(input)setTimeout(()=>$("dlgInput").focus(),50);
+    $("dlgOk").onclick=()=>{
+      if(input){const v=parseFloat($("dlgInput").value);
+        if(isNaN(v)||v<=0){$("dlgErr").textContent="Don Allah rubuta adadin kudi ingantacce.";$("dlgErr").classList.remove("hidden");return}
+        done(v)}else done(true)};
+    if(cancel)$("dlgNo").onclick=()=>done(null);
+  });
+}
+
+function setDefaultDateTime(){
+  const n=new Date(),p=x=>String(x).padStart(2,"0");
+  $("debtDate").value=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+  $("debtTime").value=`${p(n.getHours())}:${p(n.getMinutes())}`;
+}
+
+function checkAuth(){
+  currentUser=sget(SESSION_KEY);
+  if(currentUser){
+    $("authSection").classList.add("hidden");$("appSection").classList.remove("hidden");
+    $("loggedUserText").textContent="Asusu: "+currentUser;
+    setDefaultDateTime();renderRecords();
+  }else{
+    $("appSection").classList.add("hidden");$("authSection").classList.remove("hidden");
+  }
+}
+
+$("toggleAuth").onclick=e=>{
+  e.preventDefault();registerMode=!registerMode;
+  $("authTitle").textContent=registerMode?"Rajista Sabon Asusu":"Shiga Manhaja";
+  $("authBtn").textContent=registerMode?"Yi Rajista (Register)":"Shiga (Login)";
+  $("toggleAuth").textContent=registerMode?"Kana da asusu? Shiga":"Ba ka da asusu? Yi Rajista";
+  $("passwordInput").autocomplete=registerMode?"new-password":"current-password";
+  $("authErr").classList.add("hidden");
+};
+
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("emailInput").value.trim().toLowerCase(), pw=$("passwordInput").value;
+  const err=m=>{$("authErr").textContent=m;$("authErr").classList.remove("hidden")};
+  if(!email||!pw)return;
+  const users=getUsers(), h=await hash(pw);
+  if(registerMode){
+    if(users[email])return err("Wannan email ya riga ya yi rajista. Shiga maimakon haka.");
+    if(pw.length<4)return err("Kalmar sirri ta yi gajarta (akalla haruffa 4).");
+    users[email]=h;sset(USERS_KEY,JSON.stringify(users));
+  }else{
+    if(!users[email])return err("Babu asusu da wannan email. Yi rajista tukuna.");
+    if(users[email]!==h)return err("Kalmar sirri ba daidai ba ce.");
+  }
+  sset(SESSION_KEY,email);$("authForm").reset();$("authErr").classList.add("hidden");checkAuth();
+});
+
+$("logoutBtn").onclick=()=>{sdel(SESSION_KEY);checkAuth()};
+
+$("debtForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("customerName").value.trim(),phone=$("phoneNumber").value.trim(),
+        amount=parseFloat($("debtAmount").value),date=$("debtDate").value,time=$("debtTime").value;
+  if(!name||!phone||isNaN(amount)||amount<=0)return;
+  const r=getRecords();
+  r.unshift({id:Date.now(),name,phone,originalAmount:amount,remainingAmount:amount,paidAmount:0,date,time});
+  saveRecords(r);$("debtForm").reset();setDefaultDateTime();renderRecords();
+});
+
+async function payPartial(id){
+  const r=getRecords(),rec=r.find(x=>x.id===id);if(!rec)return;
+  const v=await dialog({title:rec.name,text:`Bashin da ya rage: ${money(rec.remainingAmount)}\n\nRubuta adadin kudin da ya biya yanzu:`,input:true,okText:"Ajiye Biyan"});
+  if(v===null)return;
+  if(v>rec.remainingAmount){await dialog({title:"Kuskure",text:"Kudin da aka biya ya fi bashin da ya rage!",cancel:false});return}
+  rec.paidAmount=Number((rec.paidAmount+v).toFixed(2));
+  rec.remainingAmount=Number((rec.remainingAmount-v).toFixed(2));
+  saveRecords(r);renderRecords();
+}
+async function delRec(id){
+  const ok=await dialog({title:"Goge Bayani",text:"Shin ka tabbata kana son goge wannan bayanin bashi?",okText:"Goge"});
+  if(!ok)return;saveRecords(getRecords().filter(x=>x.id!==id));renderRecords();
+}
+$("recordsList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const id=Number(b.dataset.id);b.dataset.act==="pay"?payPartial(id):delRec(id);
+});
+$("searchInput").addEventListener("input",renderRecords);
+
+function renderRecords(){
+  const all=getRecords(),q=$("searchInput").value.trim().toLowerCase();
+  $("totalRemaining").textContent=money(all.reduce((s,x)=>s+x.remainingAmount,0));
+  $("totalRecords").textContent=all.length;
+  const list=q?all.filter(x=>x.name.toLowerCase().includes(q)||x.phone.includes(q)):all;
+  if(!list.length){$("recordsList").innerHTML=`<div class="empty">${q?"Babu wanda aka samu.":"Babu wani bayanin bashi a yanzu."}</div>`;return}
+  $("recordsList").innerHTML=list.map(x=>{
+    const c=x.remainingAmount<=0;
+    return `<div class="record">
+      <div class="record-top"><div>
+        <h3 class="cname">${esc(x.name)}</h3>
+        <p class="muted">📞 ${esc(x.phone)}</p>
+        <div class="muted">📅 ${esc(x.date)} &nbsp;|&nbsp; 🕒 ${esc(x.time)}</div></div>
+        <span class="badge ${c?"cleared":"owing"}">${c?"An Biya Tas":"Ya Rage:<br>"+money(x.remainingAmount)}</span></div>
+      <div class="meta">Bashi na farko: <strong>${money(x.originalAmount)}</strong> &nbsp;|&nbsp; An biya: <strong>${money(x.paidAmount)}</strong></div>
+      <div class="actions">
+        ${c?"":`<button class="btn-pay" data-act="pay" data-id="${x.id}">+ Biyan Kudi</button>`}
+        <button class="btn-delete" data-act="del" data-id="${x.id}">Goge</button></div></div>`;
+  }).join("");
+}
+checkAuth();
+</script>
+</body>
+</html>
